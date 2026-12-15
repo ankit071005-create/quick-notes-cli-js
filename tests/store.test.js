@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { addNote, deleteNote, loadNotes, searchNotes } from '../src/store.js';
+
+function withTempFile(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qnotes-'));
+  const file = path.join(dir, 'notes.json');
+  try {
+    fn(file);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('addNote persists notes and rejects blank text', () => {
+  withTempFile((file) => {
+    assert.throws(() => addNote(file, '   '), /cannot be empty/);
+
+    const note = addNote(file, 'Review Java Swing project', 'college');
+    assert.equal(note.text, 'Review Java Swing project');
+    assert.equal(note.tag, 'college');
+
+    const loaded = loadNotes(file);
+    assert.equal(loaded.length, 1);
+    assert.equal(loaded[0].id, note.id);
+  });
+});
+
+test('searchNotes matches text and tag case-insensitively', () => {
+  withTempFile((file) => {
+    addNote(file, 'Buy groceries', 'personal');
+    addNote(file, 'Push Node.js repo', 'coding');
+
+    assert.equal(searchNotes(file, 'NODE').length, 1);
+    assert.equal(searchNotes(file, 'personal').length, 1);
+    assert.equal(searchNotes(file, '').length, 2);
+  });
+});
+
+test('deleteNote removes matching note by ID', () => {
+  withTempFile((file) => {
+    const n1 = addNote(file, 'First note', 'work');
+    const n2 = addNote(file, 'Second note', 'work');
+
+    assert.equal(deleteNote(file, n1.id), true);
+    assert.equal(deleteNote(file, 'nonexistent'), false);
+
+    const remaining = loadNotes(file);
+    assert.equal(remaining.length, 1);
+    assert.equal(remaining[0].id, n2.id);
+  });
+});
