@@ -1,0 +1,21 @@
+{
+  "name": "quick-notes-cli-js",
+  "version": "1.0.0",
+  "description": "A lightweight zero-dependency Node.js CLI for managing quick developer notes and tags locally.",
+  "type": "module",
+  "main": "src/cli.js",
+  "bin": {
+    "qnotes": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "nodejs",
+    "javascript",
+    "cli",
+    "notes"
+  ],
+  "license": "MIT"
+}
