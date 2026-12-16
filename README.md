@@ -37,6 +37,9 @@ node src/cli.js list
 # Search notes by keyword or tag
 node src/cli.js search college
 
+# Show note counts per tag
+node src/cli.js stats
+
 # Delete a note by ID
 node src/cli.js delete 1234561
 ```
