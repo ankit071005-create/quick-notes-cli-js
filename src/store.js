@@ -86,3 +86,16 @@ export function deleteNote(filePath, id) {
   saveNotes(filePath, filtered);
   return true;
 }
+
+/**
+ * Counts saved notes grouped by tag.
+ * @param {string} filePath
+ * @returns {Record<string, number>}
+ */
+export function countByTag(filePath) {
+  const notes = loadNotes(filePath);
+  return notes.reduce((acc, note) => {
+    acc[note.tag] = (acc[note.tag] ?? 0) + 1;
+    return acc;
+  }, {});
+}
