@@ -99,3 +99,15 @@ export function countByTag(filePath) {
     return acc;
   }, {});
 }
+
+/**
+ * Clears all saved notes and returns the count removed.
+ * @param {string} filePath
+ * @returns {number}
+ */
+export function clearNotes(filePath) {
+  const notes = loadNotes(filePath);
+  if (notes.length === 0) return 0;
+  saveNotes(filePath, []);
+  return notes.length;
+}

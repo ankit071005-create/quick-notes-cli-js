@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { addNote, countByTag, deleteNote, loadNotes, searchNotes } from '../src/store.js';
+import { addNote, clearNotes, countByTag, deleteNote, loadNotes, searchNotes } from '../src/store.js';
 
 function withTempFile(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qnotes-'));
@@ -61,5 +61,16 @@ test('countByTag summarizes notes per tag', () => {
     addNote(file, 'Note C', 'work');
 
     assert.deepEqual(countByTag(file), { college: 2, work: 1 });
+  });
+});
+
+test('clearNotes removes all notes and returns count', () => {
+  withTempFile((file) => {
+    addNote(file, 'Temp 1', 'misc');
+    addNote(file, 'Temp 2', 'misc');
+
+    assert.equal(clearNotes(file), 2);
+    assert.deepEqual(loadNotes(file), []);
+    assert.equal(clearNotes(file), 0);
   });
 });
