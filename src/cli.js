@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import path from 'node:path';
-import { addNote, countByTag, deleteNote, loadNotes, searchNotes } from './store.js';
+import { addNote, clearNotes, countByTag, deleteNote, loadNotes, searchNotes } from './store.js';
 
 const DEFAULT_FILE = path.resolve(process.cwd(), 'notes.json');
 
@@ -12,6 +12,7 @@ Usage:
   node src/cli.js list                 List all saved notes
   node src/cli.js search <keyword>     Search notes by text or tag
   node src/cli.js stats                Show note counts grouped by tag
+  node src/cli.js clear                Remove all saved notes
   node src/cli.js delete <id>          Delete a note by ID
   node src/cli.js help                 Show this help message
 `);
@@ -59,6 +60,11 @@ export function runCli(args, filePath = DEFAULT_FILE) {
       } else {
         entries.forEach(([tag, count]) => console.log(`#${tag}: ${count}`));
       }
+      break;
+    }
+    case 'clear': {
+      const removedCount = clearNotes(filePath);
+      console.log(`Cleared ${removedCount} note(s).`);
       break;
     }
     case 'delete': {
